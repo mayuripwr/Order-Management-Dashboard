@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Pro Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body{font-family:Arial;padding:20px;background:#eee}
+.card{background:#fff;padding:15px;margin:10px;border-radius:10px}
+</style>
+</head>
+<body>
+
+<h2>Login</h2>
+<input id="u" placeholder="username">
+<input id="p" placeholder="password">
+<button onclick="login()">Login</button>
+
+<h2>Analytics</h2>
+<button onclick="load()">Load Analytics</button>
+<button onclick="exportCSV()">Export CSV</button>
+
+<canvas id="chart"></canvas>
+<div id="stats"></div>
+
+<script>
+let token="";
+
+async function login(){
+ const res=await fetch("/login",{method:"POST",
+ headers:{'Content-Type':'application/json'},
+ body:JSON.stringify({username:u.value,password:p.value})
+ });
+ const data=await res.json();
+ token=data.token;
+ alert("Logged in");
+}
+
+async function load(){
+ const res=await fetch("/analytics",{headers:{Authorization:"Bearer "+token}});
+ const d=await res.json();
+
+ stats.innerHTML=`
+ <div class="card">
+ Total: ${d.total}<br>
+ Revenue: ${d.revenue}<br>
+ Paid: ${d.paid}<br>
+ Pending: ${d.pending}
+ </div>`;
+
+ new Chart(document.getElementById("chart"),{
+ type:"bar",
+ data:{
+ labels:["Total","Paid","Pending"],
+ datasets:[{data:[d.total,d.paid,d.pending]}]
+ }
+ });
+}
+
+function exportCSV(){
+ window.open("/export?token="+token);
+}
+</script>
+
+</body>
+</html>
